@@ -1,0 +1,297 @@
+{
+  "info": {
+    "name": "SeatSaver - Hybrid Office Seat Saver API",
+    "description": "Complete REST API collection for SeatSaver (Spring Boot + MySQL). Import SeatSaver_Local.postman_environment.json alongside this collection. Logging in automatically saves the JWT token to {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "today", "value": "2026-12-28" }
+  ],
+  "item": [
+    {
+      "name": "0. Health",
+      "item": [
+        {
+          "name": "API Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login as Employee (Auto-saves JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.environment.set('token', res.token); pm.collectionVariables.set('token', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"employee@seatsaver.in\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login as Manager (Auto-saves JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.environment.set('token', res.token); pm.collectionVariables.set('token', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"manager@seatsaver.in\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login as Admin (Auto-saves JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.environment.set('token', res.token); pm.collectionVariables.set('token', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@seatsaver.in\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Register New Employee",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Riya Deshmukh\",\n  \"email\": \"riya.new@seatsaver.in\",\n  \"password\": \"password123\",\n  \"department\": \"Engineering\",\n  \"role\": \"EMPLOYEE\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Floors & Desk Availability",
+      "item": [
+        {
+          "name": "Get Floors Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/floors?date={{today}}"
+          }
+        },
+        {
+          "name": "Get Desk Availability Grid (Floor 1)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/desks/availability?date={{today}}&floorId=1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Employee Bookings & 30-Min Auto-Cancel",
+      "item": [
+        {
+          "name": "Book a Desk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.id) { pm.environment.set('bookingId', res.id); pm.collectionVariables.set('bookingId', res.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deskId\": 4,\n  \"bookingDate\": \"{{today}}\",\n  \"startTime\": \"09:30\",\n  \"endTime\": \"18:30\"\n}"
+            },
+            "url": "{{baseUrl}}/api/bookings"
+          }
+        },
+        {
+          "name": "Get My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/bookings/my"
+          }
+        },
+        {
+          "name": "Check In to Desk",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/bookings/{{bookingId}}/check-in"
+          }
+        },
+        {
+          "name": "Simulate Overdue Booking (Demo 30-Min Rule)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/bookings/{{bookingId}}/simulate-overdue"
+          }
+        },
+        {
+          "name": "Trigger Auto-Cancel Sweep Now",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/bookings/trigger-auto-cancel"
+          }
+        },
+        {
+          "name": "Cancel Booking Manually",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Manager Floor Planning",
+      "item": [
+        {
+          "name": "Get Daily Coming Count & Forecast",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/manager/daily-summary?date={{today}}"
+          }
+        },
+        {
+          "name": "Close Floor (Switch AC & Lights OFF)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"floorId\": 4,\n  \"planDate\": \"{{today}}\",\n  \"isOpen\": false,\n  \"notes\": \"Lean day consolidation — AC & lights OFF\"\n}"
+            },
+            "url": "{{baseUrl}}/api/manager/floor-plans"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Admin Monthly Money-Saved Reports",
+      "item": [
+        {
+          "name": "Get Monthly Money-Saved Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/admin/monthly-report?year=2026&month=12"
+          }
+        },
+        {
+          "name": "Download Monthly Report CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/admin/monthly-report/csv?year=2026&month=12"
+          }
+        },
+        {
+          "name": "Get Cost Configuration",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/admin/cost-config"
+          }
+        },
+        {
+          "name": "Update Cost Configuration",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currencySymbol\": \"₹\",\n  \"monthlySeatLeaseCost\": 4500,\n  \"acCostPerFloorDay\": 1800,\n  \"lightCostPerFloorDay\": 650,\n  \"housekeepingCostPerFloorDay\": 450,\n  \"noShowGraceMinutes\": 30,\n  \"workingDaysPerMonth\": 22,\n  \"co2KgPerFloorDaySaved\": 18.5\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/cost-config"
+          }
+        },
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/admin/users"
+          }
+        }
+      ]
+    }
+  ]
+}
